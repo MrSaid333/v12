@@ -151,13 +151,14 @@ fi
 
 # The tgiraud2007 6.6 device-tree repository provides the SM7475/UKEE DTS
 # outside the kernel source tree. Its Kbuild selects ukee.dtb and the Marble
-# PM8008 overlay through CONFIG_ARCH_CAPE, so this must be enabled explicitly;
-# the stock GKI defconfig and the two Xiaomi fragments do not enable it.
+# PM8008 overlay through CONFIG_ARCH_CAPE, so enable the real SoC symbols.
+# Do NOT set CONFIG_BUILD_ARM64_DT_OVERLAY: that legacy symbol is not defined
+# by this 6.6 kernel tree. Qualcomm's scripts/Makefile.lib already adds -@
+# to DTC_FLAGS whenever CONFIG_ARCH_QCOM=y, which is the overlay requirement.
 if [[ "${KERNEL_SOURCE:-}" == "tgiraud2007-android15-6.6.144-marble" ]]; then
     scripts/config --file "${OUT_DIR}/.config" \
         -e ARCH_QCOM \
-        -e ARCH_CAPE \
-        -e BUILD_ARM64_DT_OVERLAY
+        -e ARCH_CAPE
 fi
 
 # Apply selectable Clang LTO for all presets (including gki_fragments / Melt).
@@ -210,7 +211,7 @@ if [[ "${ENABLE_NOMOUNT}" == "true" ]] && ! grep -q '^CONFIG_NOMOUNT=y$' "${OUT_
 fi
 
 if [[ "${KERNEL_SOURCE:-}" == "tgiraud2007-android15-6.6.144-marble" ]]; then
-    for required_config in CONFIG_ARCH_QCOM CONFIG_ARCH_CAPE CONFIG_BUILD_ARM64_DT_OVERLAY; do
+    for required_config in CONFIG_ARCH_QCOM CONFIG_ARCH_CAPE; do
         if ! grep -q "^${required_config}=y$" "${OUT_DIR}/.config"; then
             echo "::error::${required_config} is required to build the Marble SM7475/UKEE device tree"
             exit 1
